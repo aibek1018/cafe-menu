@@ -12,6 +12,7 @@
 :root{--bg:#0b0a0b;--lift:#1b181a;--ink:#f6ecd9;--soft:#b9ad98;--line:#2e2924;--gold:#f0bd4f;--mark:#f0bd4f;--onmark:#0b0a0b;color-scheme:dark}
 :root[data-look=light]{--bg:#fff;--lift:#f3f0ea;--ink:#1b1713;--soft:#645b4f;--line:#e4ded3;--gold:#875700;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Golos,system-ui,-apple-system,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -62,6 +63,40 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:14
 h3{font-size:17.5px;line-height:1.3;font-weight:600;margin:0}
 .price{font-weight:700;line-height:1.3;font-size:17.5px;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .text{grid-column:1/-1;color:var(--soft);font-size:15px;line-height:1.38;margin:0;max-width:46em;padding-right:12%}
+.can{grid-template-columns:minmax(0,1fr) auto 44px;align-items:center}
+.can .text{padding-right:60px}
+.add{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:none;color:var(--gold);font-weight:700;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.add.has{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+.hint{color:var(--soft);font-size:15.5px;margin:12px 0 0}
+#bar{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:14px;width:min(calc(100% - 28px),460px);min-height:58px;border:0;border-radius:99px;background:var(--mark);color:var(--onmark);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 26px;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px #0008}
+#bar[hidden]{display:none}
+.incart{padding-bottom:90px}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+.sheet{padding:14px 20px 32px}
+.head{display:flex;align-items:center;justify-content:space-between}
+.head h2{margin:0}
+.x{width:48px;height:48px;border:0;border-radius:50%;background:var(--lift);font-size:26px;line-height:1;cursor:pointer;padding:0 0 3px}
+#lines{display:block;margin:10px 0 0}
+#lines li{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#lines .price{grid-column:1;font-size:16px}
+#lines h3{grid-column:1}
+.step{grid-column:2;grid-row:1/3;display:flex;align-items:center;background:var(--lift);border-radius:99px}
+.step button{width:44px;height:44px;border:0;background:none;font-size:23px;line-height:1;cursor:pointer;color:var(--gold);padding:0}
+.step span{min-width:22px;text-align:center;font-weight:700}
+.how{display:grid;grid-template-columns:1fr 1fr;background:var(--lift);border-radius:99px;padding:4px;margin:22px 0 4px}
+.how button{min-height:46px;border:0;border-radius:99px;background:none;font-weight:700;font-size:16px;cursor:pointer}
+.how button[aria-pressed=true]{background:var(--mark);color:var(--onmark)}
+.sheet label{display:block;font-weight:600;font-size:16px;margin-top:16px}
+.sheet label input{display:block;width:100%;height:50px;margin-top:6px;background:var(--lift);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;font-weight:400}
+.sheet label input[aria-invalid=true]{border:2px solid #e2503c}
+.err{display:block;color:#e2503c;font-size:15px;font-weight:600;margin-top:5px}.err:empty{display:none}
+.sum{display:flex;justify-content:space-between;font-size:21px;font-weight:700;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.say{font-size:17px;font-weight:600;margin:12px 0 0}
+.remind{color:var(--soft);font-size:15.5px;margin:8px 0 0}
+.sheet .wa{width:100%}
+.clear{display:block;margin:12px auto 0;min-height:46px;padding:0 18px;border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(min-width:620px){dialog{width:540px;height:fit-content;max-height:92dvh;margin:auto;border-radius:20px}}
 .off h3,.off .price{color:var(--soft)}
 .none{color:var(--soft);padding:36px 0}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:32px 0 56px}
@@ -104,23 +139,43 @@ details p{font-size:16px;margin-top:14px}
 </header>
 <nav id="nav"><div class="group" role="group"><button type="button" data-g="k"></button><button type="button" data-g="b"></button></div><div class="wrap tabs" id="tabs"></div></nav>
 <main class="wrap">
-  <div class="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search"></div>
+  <div class="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search"><p class="hint" id="hint"></p></div>
   <div id="menu"></div>
 </main>
 <footer><div class="wrap">
   <p id="adult"></p>
   <details><summary id="rules"></summary><ul id="damage"></ul><p id="care"></p></details>
 </div></footer>
+<button type="button" id="bar" hidden></button>
+<dialog id="cart" aria-labelledby="ct"><div class="sheet">
+  <div class="head"><h2 id="ct"></h2><button type="button" class="x" id="close">×</button></div>
+  <ul id="lines"></ul>
+  <div class="how" role="group"><button type="button" data-how="delivery"></button><button type="button" data-how="pickup"></button></div>
+  <label><span id="l-name"></span><input id="f-name" autocomplete="given-name" maxlength="60"><span class="err" id="e-name" role="alert"></span></label>
+  <label id="w-addr"><span id="l-addr"></span><input id="f-addr" autocomplete="street-address" maxlength="160"><span class="err" id="e-addr" role="alert"></span></label>
+  <label><span id="l-note"></span><input id="f-note" autocomplete="off" maxlength="240"></label>
+  <p class="sum"><span id="l-sum"></span><span id="total"></span></p>
+  <p class="say" id="say"></p>
+  <p class="remind" id="remind"></p>
+  <a class="wa" id="send" href="https://wa.me/77750565699" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.200A8.300 8.300 0 1 1 8.300 19z"/><path d="M9.200 8.300c-.6 2.900 3.600 7 6.500 6.500l.6-1.700-2-1-1 .9c-1-.5-1.800-1.300-2.300-2.300l.9-1-1-2z" fill="currentColor" stroke="none"/></svg><span id="l-send"></span></a>
+  <button type="button" class="clear" id="clear"></button>
+</div></dialog>
 <noscript><p class="wrap">Включите JavaScript, чтобы увидеть меню.</p></noscript>
 <script src="menu.js"></script>
 <script>
 (function(){
   var M=window.MENU, lang="kk", group="k", query="", current=null, $=function(i){return document.getElementById(i)};
   var T={
-    ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",hours:"Ежедневно 11:00–03:00",wa:"Написать в WhatsApp",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",light:"Включить светлую тему",dark:"Включить тёмную тему",
+    ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",hours:"Ежедневно 11:00–03:00",wa:"Написать в WhatsApp",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",hint:"Доставка и самовывоз: нажмите «+» у блюда",
+      cart:{t:"Корзина",delivery:"Доставка",pickup:"Самовывоз",name:"Ваше имя",addr:"Адрес доставки",note:"Комментарий, если нужен",sum:"Сумма заказа",send:"Отправить в WhatsApp",clear:"Очистить корзину",close:"Закрыть",add:"Добавить в корзину",less:"Убрать одно",
+        sayD:"Сумму доставки напишет сотрудник заведения в чате.",sayP:"Когда заказ будет готов, напишет сотрудник заведения в чате.",remind:"Откроется WhatsApp с готовым заказом. Нажмите там «Отправить», иначе бар его не увидит.",
+        eName:"Напишите имя",eAddr:"Напишите адрес",hello:"Здравствуйте! Новый заказ с сайта",cost:"Стоимость доставки напишите, пожалуйста, в чате."},light:"Включить светлую тему",dark:"Включить тёмную тему",
       adult:"Цены указаны в тенге. Об аллергии предупредите официанта. Алкоголь не продаём гостям младше 21 года.",addr:"ул. Султан Бейбарыс, 87Б",rules:"Компенсация за порчу имущества",
       dmg:["Бой чаши","Бой колбы","Бой посуды","Порча стола","Порча мебели"],care:"Порча декора и элементов интерьера, утеря или повреждение кальяна — по стоимости ущерба. Просим бережно относиться к имуществу заведения. Спасибо за понимание!"},
-    kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",hours:"Күн сайын 11:00–03:00",wa:"WhatsApp-қа жазу",find:"Тағам немесе сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
+    kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",hours:"Күн сайын 11:00–03:00",wa:"WhatsApp-қа жазу",find:"Тағам немесе сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",hint:"Жеткізу немесе алып кету: тағам жанындағы «+» түймесін басыңыз",
+      cart:{t:"Себет",delivery:"Жеткізу",pickup:"Алып кету",name:"Атыңыз",addr:"Жеткізу мекенжайы",note:"Түсініктеме, қажет болса",sum:"Тапсырыс сомасы",send:"WhatsApp-қа жіберу",clear:"Себетті тазалау",close:"Жабу",add:"Себетке қосу",less:"Біреуін алып тастау",
+        sayD:"Жеткізу құнын мекеме қызметкері чатта жазады.",sayP:"Тапсырыстың дайын болатын уақытын мекеме қызметкері чатта жазады.",remind:"Дайын тапсырыспен WhatsApp ашылады. Сол жерде «Жіберу» түймесін басыңыз, әйтпесе бар тапсырысты көрмейді.",
+        eName:"Атыңызды жазыңыз",eAddr:"Мекенжайды жазыңыз",hello:"Сәлеметсіз бе! Сайттан жаңа тапсырыс",cost:"Жеткізу құнын чатта жазып жіберіңізші."},light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
       adult:"Бағалар теңгемен көрсетілген. Аллергияңыз болса, даяшыға айтыңыз. 21 жасқа толмаған қонақтарға алкоголь сатылмайды.",addr:"Сұлтан Бейбарыс көшесі, 87Б",rules:"Мүлікке келтірілген зиянды өтеу",
       dmg:["Чаша сынса","Колба сынса","Ыдыс сынса","Үстел бүлінсе","Жиһаз бүлінсе"],care:"Декор мен интерьер бүлінсе, кальян жоғалса немесе бүлінсе — зиян құны бойынша. Мекеме мүлкіне ұқыпты қарауыңызды сұраймыз. Түсіністікпен қарағаныңызға рақмет!"}};
   var DMG=[10000,20000,5000,50000,30000];
@@ -162,6 +217,7 @@ details p{font-size:16px;margin-top:14px}
       var ul=el("ul");
       items.forEach(function(i){
         var li=el("li",i.off?"off":""); li.append(el("h3","",nm(i)),el("span","price",i.off?T[lang].off:money(i.price)));
+        if(i.key&&!i.off){li.classList.add("can"); var b=el("button","add"); b.type="button"; b.dataset.key=i.key; paint(b,i); b.onclick=function(){put(i.key,1)}; li.append(b)}
         if(i.text) li.append(el("p","text",i.text[lang])); ul.append(li);
       });
       sec.append(ul); box.append(sec);
@@ -169,6 +225,60 @@ details p{font-size:16px;margin-top:14px}
     if(!box.children.length) box.append(el("p","none",T[lang].none));
     mark();
   }
+  // Корзина: заказ уходит сообщением в WhatsApp бара
+  var ON=window.DELIVERY===true, ITEM={}, cart={}, how="delivery";
+  if(ON) M.forEach(function(c){if(c.group==="k"||c.order) c.items.forEach(function(i){i.key=c.id+":"+i.ru; i.cat=c; ITEM[i.key]=i})});
+  try{var saved=JSON.parse(localStorage.getItem("cart")||"{}");
+    if(ON&&Date.now()-saved.at<6*3600e3) Object.keys(saved.q).forEach(function(k){var n=saved.q[k]; if(ITEM[k]&&!ITEM[k].off&&n>0&&n<100) cart[k]=Math.floor(n)})}catch(e){}
+  function keys(){return Object.keys(ITEM).filter(function(k){return cart[k]})}
+  function total(){return keys().reduce(function(a,k){return a+cart[k]*ITEM[k].price},0)}
+  function paint(b,i){var n=cart[i.key]||0; b.textContent=n||"+"; b.classList.toggle("has",n>0); b.setAttribute("aria-label",T[lang].cart.add+": "+nm(i)+(n?" ("+n+")":""))}
+  function put(k,d){
+    var n=Math.min(99,Math.max(0,(cart[k]||0)+d)); if(n) cart[k]=n; else delete cart[k];
+    try{localStorage.setItem("cart",JSON.stringify({at:Date.now(),q:cart}))}catch(e){}
+    document.querySelectorAll(".add").forEach(function(b){if(b.dataset.key===k) paint(b,ITEM[k])}); basket();
+  }
+  function basket(){
+    var t=T[lang].cart, ks=keys(), n=ks.reduce(function(a,k){return a+cart[k]},0), bar=$("bar");
+    $("hint").textContent=ON?T[lang].hint:""; $("hint").hidden=!ON;
+    bar.hidden=!n; document.body.classList.toggle("incart",n>0);
+    bar.replaceChildren(el("span","",t.t+" · "+n),el("span","",money(total())));
+    $("ct").textContent=t.t; $("close").setAttribute("aria-label",t.close); $("clear").textContent=t.clear;
+    $("l-name").textContent=t.name; $("l-addr").textContent=t.addr; $("l-note").textContent=t.note; $("l-sum").textContent=t.sum; $("l-send").textContent=t.send;
+    $("total").textContent=money(total()); $("remind").textContent=t.remind; $("say").textContent=how==="delivery"?t.sayD:t.sayP; $("w-addr").hidden=how!=="delivery";
+    document.querySelectorAll("[data-how]").forEach(function(b){b.textContent=t[b.dataset.how]; b.setAttribute("aria-pressed",b.dataset.how===how)});
+    $("lines").replaceChildren.apply($("lines"),ks.map(function(k){
+      var i=ITEM[k], li=el("li"), st=el("div","step"), a=el("button","","−"), z=el("button","","+"); a.type=z.type="button";
+      a.setAttribute("aria-label",t.less+": "+nm(i)); z.setAttribute("aria-label",t.add+": "+nm(i));
+      a.onclick=function(){put(k,-1)}; z.onclick=function(){put(k,1)};
+      st.append(a,el("span","",cart[k]),z); li.append(el("h3","",nm(i)),el("span","price",money(cart[k]*i.price)),st); return li;
+    }));
+    if(!n&&$("cart").open) $("cart").close();
+  }
+  function bad(id,msg){$("e-"+id).textContent=msg; $("f-"+id).setAttribute("aria-invalid",msg?"true":"false")}
+  // Названия блюд всегда по-русски, как в печатном меню бара, чтобы персонал не путался
+  function message(){
+    var t=T[lang].cart, L=[t.hello+": "+t[how].toLowerCase(),""];
+    keys().forEach(function(k){var i=ITEM[k]; L.push("• "+i.ru+" ("+i.cat.ru+") × "+cart[k]+" = "+money(cart[k]*i.price))});
+    L.push("",t.sum+": "+money(total()),"",(lang==="kk"?"Аты":"Имя")+": "+$("f-name").value.trim());
+    if(how==="delivery") L.push(t.addr+": "+$("f-addr").value.trim());
+    if($("f-note").value.trim()) L.push(t.note.split(",")[0]+": "+$("f-note").value.trim());
+    if(how==="delivery") L.push("",t.cost);
+    return L.join("\n").replace(/\u00a0/g," ");
+  }
+  $("bar").onclick=function(){$("cart").showModal(); $("cart").scrollTop=0; document.documentElement.style.overflow="hidden"};
+  $("close").onclick=function(){$("cart").close()};
+  $("cart").addEventListener("close",function(){document.documentElement.style.overflow=""});
+  $("cart").addEventListener("click",function(e){if(e.target===this) this.close()});
+  document.querySelectorAll("[data-how]").forEach(function(b){b.onclick=function(){how=b.dataset.how; basket()}});
+  ["name","addr"].forEach(function(id){$("f-"+id).addEventListener("input",function(){bad(id,"")})});
+  $("clear").onclick=function(){keys().forEach(function(k){put(k,-99)})};
+  $("send").onclick=function(e){
+    var t=T[lang].cart, n=!$("f-name").value.trim(), a=how==="delivery"&&!$("f-addr").value.trim();
+    bad("name",n?t.eName:""); bad("addr",a?t.eAddr:"");
+    if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus(); return}
+    this.href="https://wa.me/77750565699?text="+encodeURIComponent(message());
+  };
   function mark(){
     var secs=[].slice.call(document.querySelectorAll("section")); if(!secs.length) return;
     var id=secs[0].id; secs.forEach(function(s){if(s.getBoundingClientRect().top<150) id=s.id});
@@ -177,14 +287,14 @@ details p{font-size:16px;margin-top:14px}
       if(a.getAttribute("href")==="#"+id){a.setAttribute("aria-current","true"); tabs.scrollLeft=a.offsetLeft-20}
       else a.removeAttribute("aria-current")});
   }
-  document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); look(); list()}});
+  document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); look(); list(); basket()}});
   document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
     group=b.dataset.g; query=""; $("q").value=""; list();
     var y=document.querySelector("header").offsetHeight; if(scrollY>y) scrollTo({top:y,behavior:"instant"});
   }});
   $("q").addEventListener("input",function(){query=norm(this.value.trim()); list()});
   addEventListener("scroll",mark,{passive:true});
-  texts(); look(); list();
+  texts(); look(); list(); basket();
 })();
 </script>
 </body>

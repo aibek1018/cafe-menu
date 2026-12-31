@@ -2,6 +2,9 @@
 // Блюдо закончилось: добавьте в его строку  off: true
 // ru — русский, kk — казахский. Если kk нет, показывается ru.
 // group: "k" — кухня, "b" — бар. photos — картинки из папки img у заголовка раздела.
+// Доставка и самовывоз через WhatsApp. Чтобы убрать кнопки «+» и корзину, поставьте false.
+window.DELIVERY = true;
+
 window.MENU = [
   { id: "salad", group: "k", photos: ["caesar", "greek"], ru: "Салаты", kk: "Салаттар", items: [
     { ru: "Цезарь с курицей", kk: "Тауық еті қосылған Цезарь", price: 3290 },
@@ -157,7 +160,7 @@ window.MENU = [
     { ru: "Шашлычный сет XL", kk: "Кәуап сеті XL", price: 20990 },
     { ru: "Шашлычный сет XXL", kk: "Кәуап сеті XXL", price: 33990 },
   ] },
-  { id: "tea", group: "b", photos: [], ru: "Чайная карта", kk: "Шай картасы", items: [
+  { id: "tea", group: "b", order: true, photos: [], ru: "Чайная карта", kk: "Шай картасы", items: [
     { ru: "Марокканский чай", kk: "Марокко шайы", price: 2190 },
     { ru: "Ташкентский чай", kk: "Ташкент шайы", price: 2190 },
     { ru: "Ягодный чай", kk: "Жидек шайы", price: 2190 },
@@ -167,14 +170,14 @@ window.MENU = [
     { ru: "Чёрный чай", kk: "Қара шай", price: 1290 },
     { ru: "Зелёный чай", kk: "Көк шай", price: 1290 },
   ] },
-  { id: "soft", group: "b", photos: [], ru: "Напитки", kk: "Сусындар", items: [
+  { id: "soft", group: "b", order: true, photos: [], ru: "Напитки", kk: "Сусындар", items: [
     { ru: "Cola 0,25", price: 990 },
     { ru: "Сок в ассортименте", kk: "Шырын ассортиментте", price: 1390 },
     { ru: "Tassay Premium 0,25", price: 790 },
     { ru: "Red Bull 0,25", price: 1290 },
     { ru: "Borjomi", price: 1090 },
   ] },
-  { id: "lemonade", group: "b", photos: [], ru: "Лимонады", kk: "Лимонадтар", items: [
+  { id: "lemonade", group: "b", order: true, photos: [], ru: "Лимонады", kk: "Лимонадтар", items: [
     { ru: "Киви-лайм", price: 2590 },
     { ru: "Манго-маракуйя", price: 2590 },
     { ru: "Малина-персик", kk: "Таңқурай-шабдалы", price: 2590 },
@@ -183,7 +186,7 @@ window.MENU = [
     { ru: "Гранат-цитрус", kk: "Анар-цитрус", price: 2590 },
     { ru: "Цитрусовый лимонад", kk: "Цитрус лимонады", price: 2590 },
   ] },
-  { id: "zero", group: "b", photos: [], ru: "Безалкогольные коктейли", kk: "Алкогольсіз коктейльдер", items: [
+  { id: "zero", group: "b", order: true, photos: [], ru: "Безалкогольные коктейли", kk: "Алкогольсіз коктейльдер", items: [
     { ru: "Red Orange", price: 2490 },
     { ru: "Blue Orange", price: 2490 },
     { ru: "Green Orange", price: 2490 },
@@ -280,7 +283,7 @@ window.MENU = [
     { ru: "Miller 0,33", price: 1790 },
     { ru: "Corona Extra 0,33", price: 2290 },
   ] },
-  { id: "snack", group: "b", photos: [], ru: "Закуски", kk: "Тіскебасар", items: [
+  { id: "snack", group: "b", order: true, photos: [], ru: "Закуски", kk: "Тіскебасар", items: [
     { ru: "Чипсы в ассортименте", kk: "Чипсы ассортиментте", price: 1790 },
     { ru: "Козий чечил", kk: "Ешкі чечилі", price: 1590 },
     { ru: "Арахис", kk: "Жержаңғақ", price: 1590 },
