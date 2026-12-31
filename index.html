@@ -316,7 +316,7 @@ details p{font-size:16px;margin-top:14px}
   // Сообщение на языке гостя. Раздел пишем только там, где без него непонятно, что за блюдо
   var TAG=["pizza","kebab","roll","banquet","lemonade","zero"];
   function message(){
-    var t=T[lang].cart, v=function(id){return $("f-"+id).value.trim()}, L=[t.hello+": "+t[how].toLowerCase()];
+    var t=T[lang].cart, v=function(id){return $("f-"+id).value.trim()}, L=[t.hello+": *"+t[how].toLowerCase()+"*"];
     keys().forEach(function(k){var i=ITEM[k]; L.push("• "+nm(i)+(TAG.indexOf(i.cat.id)>=0?" ("+nm(i.cat)+")":"")+" × "+cart[k]+" = "+money(cart[k]*i.price))});
     L.push(t.mSum+": "+money(total()),t.mName+": "+v("name"));
     if(how==="delivery") L.push(t.mAddr+": "+v("addr"));
