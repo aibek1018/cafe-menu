@@ -59,6 +59,7 @@ h2{font:500 clamp(33px,9.2vw,46px)/1.08 Literata,Georgia,serif;letter-spacing:-.
 .photos{display:flex;justify-content:center;gap:2%;margin:14px 0 6px}
 .photos img{width:49%;max-width:330px;height:auto;aspect-ratio:4/3;object-fit:contain}
 .find-on .photos{display:none}
+.pane{position:fixed;z-index:1;left:0;right:0;bottom:0;overflow:hidden;background:var(--bg);pointer-events:none;will-change:transform;contain:strict}
 main{overflow-x:hidden;overflow-x:clip}
 #menu{touch-action:pan-y pinch-zoom}
 #menu.in{animation:in .22s ease-out}
@@ -247,7 +248,10 @@ details p{font-size:16px;margin-top:14px}
       var show=n>0&&(query?true:s.c.group===group); s.el.hidden=!show; if(!show) return; any=true;
       var a=el("a","",nm(s.c)); a.href="#"+s.c.id; a.onclick=function(e){e.preventDefault(); go(s)}; tabs.append(a); TAB[s.c.id]=a;
     });
-    $("no").hidden=any; mark();
+    $("no").hidden=any;
+    // последний раздел всегда может встать под вкладками
+    var vis=shown(); SEC.forEach(function(s){s.el.style.minHeight=""}); if(vis.length&&!query) vis[vis.length-1].el.style.minHeight="calc(100svh - "+($("nav").offsetHeight+document.querySelector("footer").offsetHeight+58)+"px)";
+    mark();
   }
   // Переход к разделу: далёкий путь сокращаем и плавно проезжаем только его конец, всегда за треть секунды
   var raf=0, rest=0, moving=false, calm=matchMedia("(prefers-reduced-motion:reduce)");
@@ -350,41 +354,69 @@ details p{font-size:16px;margin-top:14px}
     if(id) choose(id);
   }
   var wait=false;
-  // Свайп по списку: влево — следующий раздел, вправо — предыдущий. Между кухней и баром не переходит
-  var sw=null, slid=[], slideT=0, sliding=false, mute=0;
+  // Свайп по списку, как в галерее: соседний раздел едет рядом с пальцем.
+  // Влево — следующий, вправо — предыдущий. Между кухней и баром не переходит
+  var sw=null, slid=[], pane=null, side=0, next=null, slideT=0, frame=0, mute=0;
   function shown(){return SEC.filter(function(s){return !s.el.hidden})}
-  function onscreen(){return shown().map(function(s){return s.el}).filter(function(e){var b=e.getBoundingClientRect(); return b.bottom>0&&b.top<innerHeight})}
-  function shift(els,x,ms,op){els.forEach(function(e){e.style.transition=ms?"transform "+ms+"ms ease-out,opacity "+ms+"ms ease-out":"none"; e.style.transform="translateX("+x+"px)"; e.style.opacity=op})}
-  function settle(){clearTimeout(slideT); slid.forEach(function(e){e.style.transition=e.style.transform=e.style.opacity=""}); slid=[]; if(sliding){sliding=false; moving=false}}
   function beside(d){var l=shown(), i=l.findIndex(function(s){return s.c.id===current}); return i<0?null:l[i+d]||null}
-  function turn(d){
-    var next=beside(d), W=innerWidth;
-    if(!next){shift(slid,0,180,1); slideT=setTimeout(settle,190); return}
-    sliding=moving=true; shift(slid,-d*W*.7,calm.matches?0:120,0);
-    slideT=setTimeout(function(){
-      settle(); stop(); choose(next.c.id);
-      scrollTo(0,Math.min(next.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)); edge();
-      if(calm.matches) return;
-      sliding=moving=true; slid=onscreen(); shift(slid,d*W*.45,0,0); void next.el.offsetWidth; shift(slid,0,200,1); slideT=setTimeout(settle,210);
-    },calm.matches?0:120);
+  function place(x,ms){
+    var tr=ms?"transform "+ms+"ms cubic-bezier(.25,.75,.3,1)":"none";
+    slid.forEach(function(e){e.style.transition=tr; e.style.transform="translate3d("+x+"px,0,0)"});
+    if(pane){pane.style.transition=tr; pane.style.transform="translate3d("+(x+side*innerWidth)+"px,0,0)"}
   }
+  function drawPane(d){
+    if(side===d) return; if(pane) pane.remove(); pane=null; side=d; next=beside(d); if(!next) return;
+    var c=next.el.cloneNode(true), w=el("div","wrap"); c.removeAttribute("id"); c.style.cssText="";
+    c.querySelectorAll("img").forEach(function(i){i.loading="eager"; i.decoding="sync"});
+    pane=el("div","pane"); pane.setAttribute("aria-hidden","true"); pane.style.top=($("nav").offsetHeight-2)+"px"; w.append(c); pane.append(w); document.body.append(pane);
+  }
+  function clean(){
+    clearTimeout(slideT); cancelAnimationFrame(frame); frame=0;
+    slid.forEach(function(e){e.style.transition=e.style.transform=e.style.willChange=""}); slid=[];
+    if(pane) pane.remove(); pane=null; side=0; next=null;
+  }
+  function land(s){ // встать на раздел; копию держим ещё миг, пока браузер дорисует настоящий
+    slid.forEach(function(e){e.style.transition=e.style.transform=e.style.willChange=""}); slid=[];
+    scrollTo(0,Math.min(s.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)); edge();
+    clearTimeout(slideT); slideT=setTimeout(function(){clean(); goal=null; moving=false},90);
+  }
+  var goal=null;
+  function settle(){if(goal){var g=goal; goal=null; clearTimeout(slideT); land(g)} if(slid.length||pane){clean(); moving=false} goal=null}
   $("menu").addEventListener("pointerdown",function(e){
     if(e.pointerType!=="touch"||!e.isPrimary){sw=null; return}
-    settle(); sw=(e.clientX<22||e.clientX>innerWidth-22)?null:{x:e.clientX,y:e.clientY,t:e.timeStamp,on:false}; // край экрана оставляем жесту «назад»
+    settle(); sw=(e.clientX<22||e.clientX>innerWidth-22)?null:{x:e.clientX,y:e.clientY,on:false,log:[]}; // край экрана оставляем жесту «назад»
   });
   $("menu").addEventListener("pointermove",function(e){
     if(!sw||!e.isPrimary) return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
     if(!sw.on){
-      if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){sw=null; return}
-      if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5) return;
-      stop(); sw.on=true; slid=onscreen(); try{this.setPointerCapture(e.pointerId)}catch(x){}
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null; return}
+      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.3) return;
+      stop(); moving=true; sw.on=true; sw.x=e.clientX; dx=0;
+      sw.stuck=$("nav").getBoundingClientRect().top<1;
+      slid=shown().map(function(s){return s.el}).concat(document.querySelector(".find")).filter(function(x){var b=x.getBoundingClientRect(); return b.bottom>0&&b.top<innerHeight});
+      slid.forEach(function(x){x.style.willChange="transform"}); try{this.setPointerCapture(e.pointerId)}catch(x){}
     }
-    sw.dx=dx; shift(slid,beside(dx<0?1:-1)?dx:dx*.22,0,1);
+    sw.dx=dx; sw.log.push([e.timeStamp,e.clientX]); if(sw.log.length>6) sw.log.shift();
+    if(!frame) frame=requestAnimationFrame(function(){
+      frame=0; if(!sw||!sw.on) return; var d=sw.dx<0?1:-1;
+      if(sw.stuck) drawPane(d); else {side=d; next=beside(d)}
+      place(pane?sw.dx:sw.dx*.2,0);
+    });
   });
   function drop(e){
-    if(!sw||!sw.on){sw=null; return} var dx=sw.dx, quick=Math.abs(dx)/Math.max(1,e.timeStamp-sw.t)>.45; sw=null; mute=Date.now()+350;
-    if(e.type!=="pointercancel"&&(Math.abs(dx)>innerWidth*.26||(quick&&Math.abs(dx)>36))) turn(dx<0?1:-1);
-    else {shift(slid,0,180,1); slideT=setTimeout(settle,190)}
+    if(!sw||!sw.on){sw=null; return}
+    var dx=sw.dx||0, l=sw.log, v=l.length>1?(l[l.length-1][1]-l[0][1])/Math.max(1,l[l.length-1][0]-l[0][0]):0, stuck=sw.stuck, d=dx<0?1:-1, W=innerWidth;
+    if(e.timeStamp-(l.length?l[l.length-1][0]:0)>90) v=0;
+    sw=null; mute=Date.now()+350; cancelAnimationFrame(frame); frame=0;
+    if(stuck) drawPane(d); else next=beside(d);
+    var yes=next&&e.type!=="pointercancel"&&v*d<=.15&&(Math.abs(dx)>W*.3||(-v*d>.25&&Math.abs(dx)>14));
+    if(yes&&!stuck){var n=next; place(0,160); slideT=setTimeout(function(){clean(); moving=false; go(n)},60); return} // с первого экрана едем вниз
+    if(yes){
+      goal=next; choose(next.c.id);
+      var ms=calm.matches?0:Math.round(Math.max(170,Math.min(300,(W-Math.abs(dx))/Math.max(1.1,Math.abs(v)*1.3))));
+      place(-d*W,ms); slideT=setTimeout(function(){var g=goal; goal=null; if(g) land(g)},ms+10); return;
+    }
+    place(0,calm.matches?0:200); slideT=setTimeout(function(){clean(); moving=false},210);
   }
   ["pointerup","pointercancel"].forEach(function(ev){$("menu").addEventListener(ev,drop)});
   // после свайпа случайное нажатие на «+» не считается
