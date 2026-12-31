@@ -39,6 +39,7 @@ h1 img{display:block;width:min(80vw,480px);height:auto;margin:0 auto}
 .info svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wa{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,350px);min-height:52px;margin:18px auto 0;border-radius:99px;background:var(--mark);color:var(--onmark);font-size:18px;font-weight:700;text-decoration:none}
 .wa svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wa{cursor:pointer}
 .wa:active{opacity:.85}
 .info a:active{background:var(--lift)}
 @media(max-width:799px){.leaves.two{display:none}}
@@ -169,7 +170,7 @@ details p{font-size:16px;margin-top:14px}
   <p class="sum"><span id="l-sum"></span><span id="total"></span></p>
   <p class="say" id="say"></p>
   <p class="remind" id="remind"></p>
-  <a class="wa" id="send" href="https://wa.me/77750565699" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.200A8.300 8.300 0 1 1 8.300 19z"/><path d="M9.200 8.300c-.6 2.900 3.600 7 6.500 6.500l.6-1.700-2-1-1 .9c-1-.5-1.800-1.300-2.300-2.300l.9-1-1-2z" fill="currentColor" stroke="none"/></svg><span id="l-send"></span></a>
+  <a class="wa" id="send" role="button" tabindex="0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.200A8.300 8.300 0 1 1 8.300 19z"/><path d="M9.200 8.300c-.6 2.900 3.600 7 6.500 6.500l.6-1.700-2-1-1 .9c-1-.5-1.800-1.300-2.300-2.300l.9-1-1-2z" fill="currentColor" stroke="none"/></svg><span id="l-send"></span></a>
   <button type="button" class="clear" id="clear"></button>
 </div></dialog>
 <noscript><p class="wrap">Включите JavaScript, чтобы увидеть меню.</p></noscript>
@@ -303,7 +304,12 @@ details p{font-size:16px;margin-top:14px}
     if(!n&&$("cart").open) $("cart").close();
   }
   // Ссылка с текстом заказа готова ещё до нажатия: iPhone берёт адрес в момент касания
-  function ready(){$("send").href="https://wa.me/77750565699?text="+encodeURIComponent(message())}
+  // Пока имя или адрес пустые, ссылки у кнопки нет совсем: открыть WhatsApp нечем
+  function empty(id){return !$("f-"+id).value.trim()}
+  function ready(){
+    var a=$("send"), no=!keys().length||empty("name")||(how==="delivery"&&empty("addr"));
+    if(no) a.removeAttribute("href"); else a.href="https://wa.me/77750565699?text="+encodeURIComponent(message());
+  }
   ["name","addr","note"].forEach(function(id){["input","change","blur"].forEach(function(ev){$("f-"+id).addEventListener(ev,ready)})});
   ["touchstart","pointerdown"].forEach(function(ev){$("send").addEventListener(ev,ready,{passive:true})});
   function bad(id,msg){$("e-"+id).textContent=msg; $("f-"+id).setAttribute("aria-invalid",msg?"true":"false")}
@@ -326,11 +332,11 @@ details p{font-size:16px;margin-top:14px}
   ["name","addr"].forEach(function(id){$("f-"+id).addEventListener("input",function(){bad(id,"")})});
   $("clear").onclick=function(){keys().forEach(function(k){put(k,-99)})};
   $("send").onclick=function(e){
-    var t=T[lang].cart, n=!$("f-name").value.trim(), a=how==="delivery"&&!$("f-addr").value.trim();
+    var t=T[lang].cart, n=empty("name"), a=how==="delivery"&&empty("addr"); ready();
     bad("name",n?t.eName:""); bad("addr",a?t.eAddr:"");
-    if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus(); return}
-    ready();
+    if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus()}
   };
+  $("send").onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&!this.hasAttribute("href")){e.preventDefault(); this.click()}};
   function choose(id){
     if(id===current) return; if(TAB[current]) TAB[current].removeAttribute("aria-current"); current=id;
     var a=TAB[id], tabs=$("tabs"); if(!a) return; a.setAttribute("aria-current","true");
