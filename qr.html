@@ -4,24 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>QR для столов</title>
+<title>QR для столов — URBAN Lounge Bar</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font:17px/1.35 Golos,system-ui,sans-serif;padding:24px 20px}
-.card{width:105mm;max-width:100%;margin:0 auto;background:#2a0d26;color:#ffeae2;text-align:center;padding:9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h1{font:700 62px/.95 Fira,Golos,sans-serif;margin:0;color:#ff7450}
-img{display:block;width:72mm;max-width:100%;height:auto;margin:7mm auto;border-radius:4mm}
+.card{width:105mm;max-width:100%;margin:0 auto;background:#0b0a0b;color:#f6ecd9;text-align:center;padding:9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.logo{width:58mm;max-width:80%;height:auto}
+h1{font:500 34px/1.1 Literata,Georgia,serif;margin:5mm 0 0;color:#f0bd4f}
+.qr{display:block;width:66mm;max-width:100%;height:auto;margin:5mm auto;border-radius:3mm}
 p{margin:0;font-weight:500}
-button{display:block;margin:24px auto 0;font:700 17px/1 Golos,sans-serif;padding:16px 28px;border:0;border-radius:99px;background:#2a0d26;color:#fff;cursor:pointer}
+button{display:block;margin:24px auto 0;font:700 17px/1 Golos,sans-serif;padding:16px 28px;border:0;border-radius:99px;background:#0b0a0b;color:#fff;cursor:pointer}
 @page{size:A6;margin:0}
-@media print{body{padding:0}.card{max-width:none;height:147mm;display:flex;flex-direction:column;justify-content:center}button{display:none}}
+@media print{body{padding:0}.card{max-width:none;height:147mm;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6mm 9mm}button{display:none}}
 </style>
 </head>
 <body>
 <div class="card">
+  <img class="logo" src="img/logo.webp" alt="URBAN Lounge Bar">
   <h1>Мәзір / Меню</h1>
-  <img src="qr.svg" alt="QR-код меню">
+  <img class="qr" src="qr.svg" alt="QR-код меню">
   <p lang="kk">Камераны QR-кодқа бағыттаңыз</p>
   <p>Наведите камеру на QR-код</p>
 </div>
