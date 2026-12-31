@@ -59,6 +59,8 @@ h2{font:500 clamp(33px,9.2vw,46px)/1.08 Literata,Georgia,serif;letter-spacing:-.
 .photos{display:flex;justify-content:center;gap:2%;margin:14px 0 6px}
 .photos img{width:49%;max-width:330px;height:auto;aspect-ratio:4/3;object-fit:contain}
 .find-on .photos{display:none}
+main{overflow-x:hidden;overflow-x:clip}
+#menu{touch-action:pan-y pinch-zoom}
 #menu.in{animation:in .22s ease-out}
 @keyframes in{from{opacity:0}}
 .photos img:only-child{width:72%;max-width:380px}
@@ -236,7 +238,7 @@ details p{font-size:16px;margin-top:14px}
   }
   var TAB={};
   function list(){
-    build(); var tabs=$("tabs"), any=false; tabs.replaceChildren(); tabs.scrollLeft=0; TAB={}; current=null; stop();
+    settle(); build(); var tabs=$("tabs"), any=false; tabs.replaceChildren(); tabs.scrollLeft=0; TAB={}; current=null; stop();
     document.querySelectorAll("[data-g]").forEach(function(b){b.textContent=T[lang][b.dataset.g]; b.setAttribute("aria-pressed",!query&&b.dataset.g===group)});
     $("menu").classList.toggle("find-on",!!query);
     SEC.forEach(function(s){
@@ -348,6 +350,45 @@ details p{font-size:16px;margin-top:14px}
     if(id) choose(id);
   }
   var wait=false;
+  // Свайп по списку: влево — следующий раздел, вправо — предыдущий. Между кухней и баром не переходит
+  var sw=null, slid=[], slideT=0, sliding=false, mute=0;
+  function shown(){return SEC.filter(function(s){return !s.el.hidden})}
+  function onscreen(){return shown().map(function(s){return s.el}).filter(function(e){var b=e.getBoundingClientRect(); return b.bottom>0&&b.top<innerHeight})}
+  function shift(els,x,ms,op){els.forEach(function(e){e.style.transition=ms?"transform "+ms+"ms ease-out,opacity "+ms+"ms ease-out":"none"; e.style.transform="translateX("+x+"px)"; e.style.opacity=op})}
+  function settle(){clearTimeout(slideT); slid.forEach(function(e){e.style.transition=e.style.transform=e.style.opacity=""}); slid=[]; if(sliding){sliding=false; moving=false}}
+  function beside(d){var l=shown(), i=l.findIndex(function(s){return s.c.id===current}); return i<0?null:l[i+d]||null}
+  function turn(d){
+    var next=beside(d), W=innerWidth;
+    if(!next){shift(slid,0,180,1); slideT=setTimeout(settle,190); return}
+    sliding=moving=true; shift(slid,-d*W*.7,calm.matches?0:120,0);
+    slideT=setTimeout(function(){
+      settle(); stop(); choose(next.c.id);
+      scrollTo(0,Math.min(next.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)); edge();
+      if(calm.matches) return;
+      sliding=moving=true; slid=onscreen(); shift(slid,d*W*.45,0,0); void next.el.offsetWidth; shift(slid,0,200,1); slideT=setTimeout(settle,210);
+    },calm.matches?0:120);
+  }
+  $("menu").addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="touch"||!e.isPrimary){sw=null; return}
+    settle(); sw=(e.clientX<22||e.clientX>innerWidth-22)?null:{x:e.clientX,y:e.clientY,t:e.timeStamp,on:false}; // край экрана оставляем жесту «назад»
+  });
+  $("menu").addEventListener("pointermove",function(e){
+    if(!sw||!e.isPrimary) return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+    if(!sw.on){
+      if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){sw=null; return}
+      if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5) return;
+      stop(); sw.on=true; slid=onscreen(); try{this.setPointerCapture(e.pointerId)}catch(x){}
+    }
+    sw.dx=dx; shift(slid,beside(dx<0?1:-1)?dx:dx*.22,0,1);
+  });
+  function drop(e){
+    if(!sw||!sw.on){sw=null; return} var dx=sw.dx, quick=Math.abs(dx)/Math.max(1,e.timeStamp-sw.t)>.45; sw=null; mute=Date.now()+350;
+    if(e.type!=="pointercancel"&&(Math.abs(dx)>innerWidth*.26||(quick&&Math.abs(dx)>36))) turn(dx<0?1:-1);
+    else {shift(slid,0,180,1); slideT=setTimeout(settle,190)}
+  }
+  ["pointerup","pointercancel"].forEach(function(ev){$("menu").addEventListener(ev,drop)});
+  // после свайпа случайное нажатие на «+» не считается
+  $("menu").addEventListener("click",function(e){if(Date.now()<mute){e.stopPropagation(); e.preventDefault()}},true);
   // Кнопка «вверх» видна, когда первый экран уже уехал
   function edge(){document.body.classList.toggle("far",scrollY>document.querySelector("header").offsetHeight+200)}
   $("up").onclick=function(){var a=$("tabs").firstElementChild; if(a) choose(a.hash.slice(1)); ride(function(){return 0})};
