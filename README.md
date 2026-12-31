@@ -1,7 +1,7 @@
 # QR-меню URBAN Lounge Bar
 
-- Меню: https://aibek1018.github.io/cafe-menu/
-- QR для печати: https://aibek1018.github.io/cafe-menu/qr.html
+- Меню: https://menu.urbanbar.workers.dev/
+- QR для печати: https://menu.urbanbar.workers.dev/qr
 
 ## Как поменять меню
 
@@ -14,4 +14,5 @@
 Корзина отправляет заказ в WhatsApp бара. Чтобы убрать её, в начале `menu.js` поставьте `window.DELIVERY = false`.
 Раздел бара можно заказать, если в его строке есть `order: true`. У алкоголя этого нет.
 
-Не переименовывайте репозиторий после печати QR: адрес изменится, и коды перестанут работать.
+Сайт публикует Cloudflare из этого репозитория, поэтому удалять репозиторий нельзя.
+После печати QR не переименовывайте в Cloudflare проект `menu` и поддомен `urbanbar`: коды перестанут работать.
