@@ -6,30 +6,34 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0a0b">
 <title>URBAN Lounge Bar — меню</title>
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.look="light"}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--bg:#0b0a0b;--lift:#1b181a;--ink:#f6ecd9;--soft:#b9ad98;--line:#2e2924;--gold:#f0bd4f}
+:root{--bg:#0b0a0b;--lift:#1b181a;--ink:#f6ecd9;--soft:#b9ad98;--line:#2e2924;--gold:#f0bd4f;--mark:#f0bd4f;--onmark:#0b0a0b;color-scheme:dark}
+:root[data-look=light]{--bg:#fff;--lift:#f3f0ea;--ink:#1b1713;--soft:#645b4f;--line:#e4ded3;--gold:#875700;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:dark}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Golos,system-ui,-apple-system,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 header{position:relative;overflow:hidden}
-.leaves{position:absolute;top:0;right:0;width:min(38vw,300px);height:auto;mix-blend-mode:lighten}
-.top{position:relative;display:flex;justify-content:flex-start;padding-top:16px}
+.leaves{position:absolute;top:0;right:0;width:min(44vw,320px);height:auto}
+.leaves.two{width:min(36vw,280px);top:auto;right:auto;left:0;bottom:0;transform:rotate(180deg)}
+.top{position:relative;display:flex;gap:10px;padding-top:16px}
+.look{display:grid;place-items:center;width:50px;height:50px;background:var(--lift);border:0;border-radius:50%;cursor:pointer;padding:0}
+.look svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.look .moon,[data-look=light] .look .sun{display:none}
+[data-look=light] .look .moon{display:block}
 .lang{display:flex;background:var(--lift);border-radius:99px;padding:3px}
 .lang button{font-weight:700;font-size:15px;line-height:1;background:none;border:0;border-radius:99px;min-width:52px;min-height:44px;cursor:pointer}
-.lang button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
-h1{position:relative;margin:26px 0 0}
-h1 img{display:block;width:min(74vw,430px);height:auto}
-.about{position:relative;color:var(--soft);font-size:16px;margin:16px 0 0;max-width:34em}
-.about b{color:var(--ink);font-weight:600}
-.table{position:relative;height:min(62vw,330px);margin-top:14px;max-width:620px}
-.table img{position:absolute;height:auto}
-.table img:nth-child(1){width:46%;left:-13%;top:4%}
-.table img:nth-child(2){width:46%;right:-13%;top:0}
-.table img:nth-child(3){width:70%;left:15%;bottom:0}
+.lang button[aria-pressed=true]{background:var(--mark);color:var(--onmark)}
+.cover{position:relative;text-align:center;padding:clamp(70px,21vw,120px) 0 clamp(84px,25vw,130px)}
+h1{margin:0}
+h1 img{display:block;width:min(80vw,480px);height:auto;margin:0 auto}
+[data-look=light] h1 img{filter:brightness(.74) saturate(1.15)}
+.about{color:var(--soft);font-size:17px;margin:22px auto 0;max-width:22em;text-wrap:balance}
+.about b{display:block;color:var(--ink);font-weight:600;margin-top:6px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .group{display:grid;grid-template-columns:1fr 1fr;max-width:1080px;margin:0 auto}
 .group button{background:none;border:0;border-bottom:3px solid transparent;min-height:50px;font-weight:700;color:var(--soft);cursor:pointer}
@@ -37,7 +41,7 @@ nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid
 .tabs{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:7px;padding-bottom:7px;border-top:1px solid var(--line);margin-top:-1px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;text-decoration:none;font-weight:600;font-size:16px;padding:10px 14px;border-radius:99px}
-.tabs a[aria-current=true]{background:var(--gold);color:var(--bg)}
+.tabs a[aria-current=true]{background:var(--mark);color:var(--onmark)}
 .find{padding-top:20px}
 .find input{width:100%;height:50px;font-size:17px;background:var(--lift);border:1px solid var(--line);border-radius:12px;padding:0 16px;-webkit-appearance:none;appearance:none}
 .find input::placeholder{color:var(--soft);opacity:1}
@@ -63,12 +67,8 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:auto;color:var(--gold);font-size:26px;font-weight:400}
 details[open] summary::after{content:"–"}
 details p{font-size:16px;margin-top:14px}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media(min-width:800px){
- .hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:30px;padding-bottom:28px}
- .table{width:100%;height:auto;aspect-ratio:1.6;margin:0}
- .table img:nth-child(1){left:-4%}.table img:nth-child(2){right:-4%}
- h1{margin-top:0}
  ul{grid-template-columns:repeat(2,minmax(0,1fr))}
  .photos{justify-content:flex-start}
 }
@@ -78,16 +78,15 @@ details p{font-size:16px;margin-top:14px}
 <body>
 <header>
   <img class="leaves" src="img/leaves.webp" alt="" width="335" height="270">
+  <img class="leaves two" src="img/leaves.webp" alt="" width="335" height="270">
   <div class="wrap">
     <div class="top"><div class="lang" role="group" aria-label="Тіл / Язык">
       <button type="button" data-lang="kk" lang="kk" aria-label="Қазақша">ҚАЗ</button>
       <button type="button" data-lang="ru" lang="ru" aria-label="Русский">РУС</button>
-    </div></div>
-    <div class="hero">
-      <div><h1><img src="img/logo.webp" alt="URBAN Lounge Bar" width="693" height="239"></h1>
-      <p class="about" id="about"></p></div>
-      <div class="table" aria-hidden="true"><img src="img/rolls.webp" alt=""><img src="img/tomyam.webp" alt=""><img src="img/steak.webp" alt=""></div>
     </div>
+    <button type="button" class="look" id="look"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A8.500 8.500 0 0 1 9.500 3.500a8.500 8.500 0 1 0 11 11z"/></svg></button></div>
+    <div class="cover"><h1><img src="img/logo.webp" alt="URBAN Lounge Bar" width="693" height="239"></h1>
+    <p class="about" id="about"></p></div>
   </div>
 </header>
 <nav id="nav"><div class="group" role="group"><button type="button" data-g="k"></button><button type="button" data-g="b"></button></div><div class="wrap tabs" id="tabs"></div></nav>
@@ -107,10 +106,10 @@ details p{font-size:16px;margin-top:14px}
 (function(){
   var M=window.MENU, lang="ru", group="k", query="", current=null, $=function(i){return document.getElementById(i)};
   var T={
-    ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",
+    ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",light:"Включить светлую тему",dark:"Включить тёмную тему",
       adult:"Цены указаны в тенге. Об аллергии предупредите официанта. Алкоголь не продаём гостям младше 21 года.",addr:"ул. Султан Бейбарыс, 87Б",rules:"Компенсация за порчу имущества",
       dmg:["Бой чаши","Бой колбы","Бой посуды","Порча стола","Порча мебели"],care:"Порча декора и элементов интерьера, утеря или повреждение кальяна — по стоимости ущерба. Просим бережно относиться к имуществу заведения. Спасибо за понимание!"},
-    kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",find:"Тағам не сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",
+    kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",find:"Тағам не сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
       adult:"Бағалар теңгемен көрсетілген. Аллергияңыз болса, даяшыға айтыңыз. 21 жасқа толмаған қонақтарға алкоголь сатылмайды.",addr:"Сұлтан Бейбарыс көшесі, 87Б",rules:"Мүлікке келтірілген зиянды өтеу",
       dmg:["Чаша сынса","Колба сынса","Ыдыс сынса","Үстел бүлінсе","Жиһаз бүлінсе"],care:"Декор мен интерьер бүлінсе, кальян жоғалса немесе бүлінсе — зиян құны бойынша. Мекеме мүлкіне ұқыпты қарауыңызды сұраймыз. Түсіністікпен қарағаныңызға рақмет!"}};
   var DMG=[10000,20000,5000,50000,30000];
@@ -128,6 +127,16 @@ details p{font-size:16px;margin-top:14px}
     $("damage").replaceChildren.apply($("damage"),t.dmg.map(function(x,i){var li=el("li"); li.append(el("h3","",x),el("span","price",money(DMG[i]))); return li}));
     document.querySelectorAll("[data-lang]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang===lang)});
   }
+  function look(){
+    var light=document.documentElement.dataset.look==="light";
+    $("look").setAttribute("aria-label",T[lang][light?"dark":"light"]);
+    document.querySelector("meta[name=theme-color]").content=light?"#ffffff":"#0b0a0b";
+  }
+  $("look").onclick=function(){
+    var d=document.documentElement.dataset, light=d.look!=="light";
+    if(light) d.look="light"; else delete d.look;
+    try{localStorage.setItem("theme",light?"light":"dark")}catch(e){} look();
+  };
   function list(){
     var box=$("menu"), tabs=$("tabs"); box.replaceChildren(); tabs.replaceChildren(); current=null;
     document.querySelectorAll("[data-g]").forEach(function(b){b.textContent=T[lang][b.dataset.g]; b.setAttribute("aria-pressed",!query&&b.dataset.g===group)});
@@ -157,14 +166,14 @@ details p{font-size:16px;margin-top:14px}
       if(a.getAttribute("href")==="#"+id){a.setAttribute("aria-current","true"); tabs.scrollLeft=a.offsetLeft-20}
       else a.removeAttribute("aria-current")});
   }
-  document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); list()}});
+  document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); look(); list()}});
   document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
     group=b.dataset.g; query=""; $("q").value=""; list();
     var y=document.querySelector("header").offsetHeight; if(scrollY>y) scrollTo({top:y,behavior:"instant"});
   }});
   $("q").addEventListener("input",function(){query=norm(this.value.trim()); list()});
   addEventListener("scroll",mark,{passive:true});
-  texts(); list();
+  texts(); look(); list();
 })();
 </script>
 </body>
