@@ -13,7 +13,7 @@
 :root[data-look=light]{--bg:#fff;--lift:#f3f0ea;--ink:#1b1713;--soft:#645b4f;--line:#e4ded3;--gold:#875700;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Golos,system-ui,-apple-system,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 button,input{font:inherit;color:inherit}
@@ -93,6 +93,7 @@ dialog::backdrop{background:#000a}
 .how button[aria-pressed=true]{background:var(--mark);color:var(--onmark)}
 .sheet label{display:block;font-weight:600;font-size:16px;margin-top:16px}
 .sheet label input{display:block;width:100%;height:50px;margin-top:6px;background:var(--lift);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;font-weight:400}
+.sheet label input::placeholder{color:var(--soft);opacity:1}
 .sheet label input[aria-invalid=true]{border:2px solid #e2503c}
 .err{display:block;color:#e2503c;font-size:15px;font-weight:600;margin-top:5px}.err:empty{display:none}
 .sum{display:flex;justify-content:space-between;font-size:21px;font-weight:700;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
@@ -156,6 +157,7 @@ details p{font-size:16px;margin-top:14px}
   <ul id="lines"></ul>
   <div class="how" role="group"><button type="button" data-how="delivery"></button><button type="button" data-how="pickup"></button></div>
   <label><span id="l-name"></span><input id="f-name" autocomplete="given-name" maxlength="60"><span class="err" id="e-name" role="alert"></span></label>
+  <label><span id="l-tel"></span><input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (7__) ___-__-__"><span class="err" id="e-tel" role="alert"></span></label>
   <label id="w-addr"><span id="l-addr"></span><input id="f-addr" autocomplete="street-address" maxlength="160"><span class="err" id="e-addr" role="alert"></span></label>
   <label><span id="l-note"></span><input id="f-note" autocomplete="off" maxlength="240"></label>
   <p class="sum"><span id="l-sum"></span><span id="total"></span></p>
@@ -173,13 +175,13 @@ details p{font-size:16px;margin-top:14px}
     ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",hours:"Ежедневно 11:00–03:00",wa:"Написать в WhatsApp",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",hint:"Доставка и самовывоз: нажмите «+» у блюда",
       cart:{t:"Корзина",delivery:"Доставка",pickup:"Самовывоз",name:"Ваше имя",addr:"Адрес доставки",note:"Комментарий, если нужен",sum:"Сумма заказа",send:"Отправить в WhatsApp",clear:"Очистить корзину",close:"Закрыть",add:"Добавить в корзину",less:"Убрать одно",
         sayD:"Сумму доставки напишет сотрудник заведения в чате.",sayP:"Когда заказ будет готов, напишет сотрудник заведения в чате.",remind:"Откроется WhatsApp с готовым заказом. Нажмите там «Отправить», иначе бар его не увидит.",
-        eName:"Напишите имя",eAddr:"Напишите адрес",hello:"Заказ с сайта",mSum:"Сумма",mName:"Имя",mAddr:"Адрес",mNote:"Комментарий",cost:"Напишите, пожалуйста, итог с доставкой."},light:"Включить светлую тему",dark:"Включить тёмную тему",
+        eName:"Напишите имя",tel:"Номер телефона",mTel:"Телефон",eTel:"Напишите номер полностью: 10 цифр после +7, первая 7",eAddr:"Напишите адрес",hello:"Заказ с сайта",mSum:"Сумма",mName:"Имя",mAddr:"Адрес",mNote:"Комментарий",cost:"Напишите, пожалуйста, итог с доставкой."},light:"Включить светлую тему",dark:"Включить тёмную тему",
       adult:"Цены указаны в тенге. Об аллергии предупредите официанта. Алкоголь не продаём гостям младше 21 года.",addr:"ул. Султан Бейбарыс, 87Б",rules:"Компенсация за порчу имущества",
       dmg:["Бой чаши","Бой колбы","Бой посуды","Порча стола","Порча мебели"],care:"Порча декора и элементов интерьера, утеря или повреждение кальяна — по стоимости ущерба. Просим бережно относиться к имуществу заведения. Спасибо за понимание!"},
     kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",hours:"Күн сайын 11:00–03:00",wa:"WhatsApp-қа жазу",find:"Тағам немесе сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",hint:"Жеткізу немесе алып кету: тағам жанындағы «+» түймесін басыңыз",
       cart:{t:"Себет",delivery:"Жеткізу",pickup:"Алып кету",name:"Атыңыз",addr:"Жеткізу мекенжайы",note:"Түсініктеме, қажет болса",sum:"Тапсырыс сомасы",send:"WhatsApp-қа жіберу",clear:"Себетті тазалау",close:"Жабу",add:"Себетке қосу",less:"Біреуін алып тастау",
         sayD:"Жеткізу құнын мекеме қызметкері чатта жазады.",sayP:"Тапсырыстың дайын болатын уақытын мекеме қызметкері чатта жазады.",remind:"Дайын тапсырыспен WhatsApp ашылады. Сол жерде «Жіберу» түймесін басыңыз, әйтпесе бар тапсырысты көрмейді.",
-        eName:"Атыңызды жазыңыз",eAddr:"Мекенжайды жазыңыз",hello:"Сайттан тапсырыс",mSum:"Сома",mName:"Аты",mAddr:"Мекенжай",mNote:"Түсініктеме",cost:"Жеткізуді қосқандағы жалпы соманы жазып жіберіңізші."},light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
+        eName:"Атыңызды жазыңыз",tel:"Телефон нөмірі",mTel:"Телефон",eTel:"Нөмірді толық жазыңыз: +7-ден кейін 10 сан, біріншісі 7",eAddr:"Мекенжайды жазыңыз",hello:"Сайттан тапсырыс",mSum:"Сома",mName:"Аты",mAddr:"Мекенжай",mNote:"Түсініктеме",cost:"Жеткізуді қосқандағы жалпы соманы жазып жіберіңізші."},light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
       adult:"Бағалар теңгемен көрсетілген. Аллергияңыз болса, даяшыға айтыңыз. 21 жасқа толмаған қонақтарға алкоголь сатылмайды.",addr:"Сұлтан Бейбарыс көшесі, 87Б",rules:"Мүлікке келтірілген зиянды өтеу",
       dmg:["Чаша сынса","Колба сынса","Ыдыс сынса","Үстел бүлінсе","Жиһаз бүлінсе"],care:"Декор мен интерьер бүлінсе, кальян жоғалса немесе бүлінсе — зиян құны бойынша. Мекеме мүлкіне ұқыпты қарауыңызды сұраймыз. Түсіністікпен қарағаныңызға рақмет!"}};
   var DMG=[10000,20000,5000,50000,30000];
@@ -254,7 +256,7 @@ details p{font-size:16px;margin-top:14px}
     bar.hidden=!n; document.body.classList.toggle("incart",n>0);
     bar.replaceChildren(el("span","",t.t+" · "+n),el("span","",money(total())));
     $("ct").textContent=t.t; $("close").setAttribute("aria-label",t.close); $("clear").textContent=t.clear;
-    $("l-name").textContent=t.name; $("l-addr").textContent=t.addr; $("l-note").textContent=t.note; $("l-sum").textContent=t.sum; $("l-send").textContent=t.send;
+    $("l-name").textContent=t.name; $("l-tel").textContent=t.tel; $("l-addr").textContent=t.addr; $("l-note").textContent=t.note; $("l-sum").textContent=t.sum; $("l-send").textContent=t.send;
     $("total").textContent=money(total()); $("remind").textContent=t.remind; $("say").textContent=how==="delivery"?t.sayD:t.sayP; $("w-addr").hidden=how!=="delivery";
     document.querySelectorAll("[data-how]").forEach(function(b){b.textContent=t[b.dataset.how]; b.setAttribute("aria-pressed",b.dataset.how===how)});
     $("lines").replaceChildren.apply($("lines"),ks.map(function(k){
@@ -266,9 +268,23 @@ details p{font-size:16px;margin-top:14px}
     ready();
     if(!n&&$("cart").open) $("cart").close();
   }
+  // Казахстанский номер: +7 (7XX) XXX-XX-XX. Понимает и 8 775…, и вставку целиком
+  function telDigits(v,whole){
+    var d=v.replace(/\D/g,""); if(/^\s*\+7/.test(v)) d=d.slice(1);
+    d=d.replace(/^[^7]+/,""); if(whole&&d.length>10&&/^7[78]?7/.test(d)) d=d.slice(d.length-10);
+    return d.slice(0,10);
+  }
+  function telText(d){return "+7 "+(d?"("+d.slice(0,3):"")+(d.length>3?") "+d.slice(3,6):"")+(d.length>6?"-"+d.slice(6,8):"")+(d.length>8?"-"+d.slice(8):"")}
+  var tel=$("f-tel");
+  tel.addEventListener("focus",function(){if(!tel.value) tel.value="+7 "});
+  tel.addEventListener("blur",function(){if(!telDigits(tel.value)) tel.value=""});
+  tel.addEventListener("input",function(e){
+    var v=tel.value, end=v.length-tel.selectionStart, typed=e.inputType&&e.inputType!=="insertFromPaste"&&e.inputType!=="insertReplacementText";
+    tel.value=telText(telDigits(v,!typed)); var p=Math.max(3,tel.value.length-end); if(document.activeElement===tel) tel.setSelectionRange(p,p);
+  });
   // Ссылка с текстом заказа готова ещё до нажатия: iPhone берёт адрес в момент касания
   function ready(){$("send").href="https://wa.me/77750565699?text="+encodeURIComponent(message())}
-  ["name","addr","note"].forEach(function(id){["input","change","blur"].forEach(function(ev){$("f-"+id).addEventListener(ev,ready)})});
+  ["name","tel","addr","note"].forEach(function(id){["input","change","blur"].forEach(function(ev){$("f-"+id).addEventListener(ev,ready)})});
   ["touchstart","pointerdown"].forEach(function(ev){$("send").addEventListener(ev,ready,{passive:true})});
   function bad(id,msg){$("e-"+id).textContent=msg; $("f-"+id).setAttribute("aria-invalid",msg?"true":"false")}
   // Сообщение на языке гостя. Раздел пишем только там, где без него непонятно, что за блюдо
@@ -276,7 +292,7 @@ details p{font-size:16px;margin-top:14px}
   function message(){
     var t=T[lang].cart, v=function(id){return $("f-"+id).value.trim()}, L=[t.hello+": "+t[how].toLowerCase()];
     keys().forEach(function(k){var i=ITEM[k]; L.push("• "+nm(i)+(TAG.indexOf(i.cat.id)>=0?" ("+nm(i.cat)+")":"")+" × "+cart[k]+" = "+money(cart[k]*i.price))});
-    L.push(t.mSum+": "+money(total()),t.mName+": "+v("name"));
+    L.push(t.mSum+": "+money(total()),t.mName+": "+v("name"),t.mTel+": "+v("tel"));
     if(how==="delivery") L.push(t.mAddr+": "+v("addr"));
     if(v("note")) L.push(t.mNote+": "+v("note"));
     if(how==="delivery") L.push(t.cost);
@@ -287,12 +303,12 @@ details p{font-size:16px;margin-top:14px}
   $("cart").addEventListener("close",function(){document.documentElement.style.overflow=""});
   $("cart").addEventListener("click",function(e){if(e.target===this) this.close()});
   document.querySelectorAll("[data-how]").forEach(function(b){b.onclick=function(){how=b.dataset.how; basket()}});
-  ["name","addr"].forEach(function(id){$("f-"+id).addEventListener("input",function(){bad(id,"")})});
+  ["name","tel","addr"].forEach(function(id){$("f-"+id).addEventListener("input",function(){bad(id,"")})});
   $("clear").onclick=function(){keys().forEach(function(k){put(k,-99)})};
   $("send").onclick=function(e){
-    var t=T[lang].cart, n=!$("f-name").value.trim(), a=how==="delivery"&&!$("f-addr").value.trim();
-    bad("name",n?t.eName:""); bad("addr",a?t.eAddr:"");
-    if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus(); return}
+    var t=T[lang].cart, n=!$("f-name").value.trim(), m=telDigits(tel.value).length<10, a=how==="delivery"&&!$("f-addr").value.trim();
+    bad("name",n?t.eName:""); bad("tel",m?t.eTel:""); bad("addr",a?t.eAddr:"");
+    if(n||m||a){e.preventDefault(); $(n?"f-name":m?"f-tel":"f-addr").focus(); return}
     ready();
   };
   function mark(){
