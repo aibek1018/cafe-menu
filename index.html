@@ -263,8 +263,13 @@ details p{font-size:16px;margin-top:14px}
       a.onclick=function(){put(k,-1)}; z.onclick=function(){put(k,1)};
       st.append(a,el("span","",cart[k]),z); li.append(el("h3","",nm(i)),el("span","price",money(cart[k]*i.price)),st); return li;
     }));
+    ready();
     if(!n&&$("cart").open) $("cart").close();
   }
+  // Ссылка с текстом заказа готова ещё до нажатия: iPhone берёт адрес в момент касания
+  function ready(){$("send").href="https://wa.me/77750565699?text="+encodeURIComponent(message())}
+  ["name","addr","note"].forEach(function(id){["input","change","blur"].forEach(function(ev){$("f-"+id).addEventListener(ev,ready)})});
+  ["touchstart","pointerdown"].forEach(function(ev){$("send").addEventListener(ev,ready,{passive:true})});
   function bad(id,msg){$("e-"+id).textContent=msg; $("f-"+id).setAttribute("aria-invalid",msg?"true":"false")}
   // Сообщение целиком на том языке, который выбрал гость
   function message(){
@@ -287,7 +292,7 @@ details p{font-size:16px;margin-top:14px}
     var t=T[lang].cart, n=!$("f-name").value.trim(), a=how==="delivery"&&!$("f-addr").value.trim();
     bad("name",n?t.eName:""); bad("addr",a?t.eAddr:"");
     if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus(); return}
-    this.href="https://wa.me/77750565699?text="+encodeURIComponent(message());
+    ready();
   };
   function mark(){
     var secs=[].slice.call(document.querySelectorAll("section")); if(!secs.length) return;
