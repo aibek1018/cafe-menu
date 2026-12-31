@@ -77,6 +77,10 @@ h3{font-size:17.5px;line-height:1.3;font-weight:600;margin:0}
 .hint{color:var(--soft);font-size:15.5px;margin:12px 0 0}
 #bar{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:14px;width:min(calc(100% - 28px),460px);min-height:58px;border:0;border-radius:99px;background:var(--mark);color:var(--onmark);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 26px;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px #0008}
 #bar[hidden]{display:none}
+#up{position:fixed;z-index:3;left:14px;bottom:15px;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--gold);background:var(--bg);color:var(--gold);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 4px 18px #0006;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
+#up svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.far #up{opacity:1;visibility:visible;transform:none}
+@media(max-width:619px){.far #bar{left:82px;transform:none;width:calc(100% - 96px);padding:0 22px}}
 .incart{padding-bottom:90px}
 dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:#000a}
@@ -153,6 +157,7 @@ details p{font-size:16px;margin-top:14px}
   <p id="adult"></p>
   <details><summary id="rules"></summary><ul id="damage"></ul><p id="care"></p></details>
 </div></footer>
+<button type="button" id="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
 <button type="button" id="bar" hidden></button>
 <dialog id="cart" aria-labelledby="ct"><div class="sheet">
   <div class="head"><h2 id="ct"></h2><button type="button" class="x" id="close">×</button></div>
@@ -176,13 +181,13 @@ details p{font-size:16px;margin-top:14px}
     ru:{k:"Кухня",b:"Бар",about:"Ваш стиль, ваше настроение, ваш вечер. ",serv:"Обслуживание 15%",hours:"Ежедневно 11:00–03:00",wa:"Написать в WhatsApp",find:"Найти блюдо или напиток",none:"Ничего не нашлось. Попробуйте другое слово.",off:"Нет в наличии",hint:"Доставка и самовывоз: нажмите «+» у блюда",
       cart:{t:"Корзина",delivery:"Доставка",pickup:"Самовывоз",name:"Ваше имя",addr:"Адрес доставки",note:"Комментарий, если нужен",sum:"Сумма заказа",send:"Отправить в WhatsApp",clear:"Очистить корзину",close:"Закрыть",add:"Добавить в корзину",less:"Убрать одно",
         sayD:"Сумму доставки напишет сотрудник заведения в чате.",sayP:"Когда заказ будет готов, напишет сотрудник заведения в чате.",remind:"Откроется WhatsApp с готовым заказом. Нажмите там «Отправить», иначе бар его не увидит.",
-        eName:"Напишите имя",eAddr:"Напишите адрес",hello:"Заказ с сайта",mSum:"Сумма",mName:"Имя",mAddr:"Адрес",mNote:"Комментарий",cost:"Напишите, пожалуйста, итог с доставкой."},light:"Включить светлую тему",dark:"Включить тёмную тему",
+        eName:"Напишите имя",eAddr:"Напишите адрес",hello:"Заказ с сайта",mSum:"Сумма",mName:"Имя",mAddr:"Адрес",mNote:"Комментарий",cost:"Напишите, пожалуйста, итог с доставкой."},up:"В начало меню",light:"Включить светлую тему",dark:"Включить тёмную тему",
       adult:"Цены указаны в тенге. Об аллергии предупредите официанта. Алкоголь не продаём гостям младше 21 года.",addr:"ул. Султан Бейбарыс, 87Б",rules:"Компенсация за порчу имущества",
       dmg:["Бой чаши","Бой колбы","Бой посуды","Порча стола","Порча мебели"],care:"Порча декора и элементов интерьера, утеря или повреждение кальяна — по стоимости ущерба. Просим бережно относиться к имуществу заведения. Спасибо за понимание!"},
     kk:{k:"Ас үй",b:"Бар",about:"Сіздің стиліңіз, сіздің көңіл күйіңіз, сіздің кешіңіз. ",serv:"Қызмет көрсету 15%",hours:"Күн сайын 11:00–03:00",wa:"WhatsApp-қа жазу",find:"Тағам немесе сусын іздеу",none:"Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.",off:"Қазір жоқ",hint:"Жеткізу немесе алып кету: тағам жанындағы «+» түймесін басыңыз",
       cart:{t:"Себет",delivery:"Жеткізу",pickup:"Алып кету",name:"Атыңыз",addr:"Жеткізу мекенжайы",note:"Түсініктеме, қажет болса",sum:"Тапсырыс сомасы",send:"WhatsApp-қа жіберу",clear:"Себетті тазалау",close:"Жабу",add:"Себетке қосу",less:"Біреуін алып тастау",
         sayD:"Жеткізу құнын мекеме қызметкері чатта жазады.",sayP:"Тапсырыстың дайын болатын уақытын мекеме қызметкері чатта жазады.",remind:"Дайын тапсырыспен WhatsApp ашылады. Сол жерде «Жіберу» түймесін басыңыз, әйтпесе бар тапсырысты көрмейді.",
-        eName:"Атыңызды жазыңыз",eAddr:"Мекенжайды жазыңыз",hello:"Сайттан тапсырыс",mSum:"Сома",mName:"Аты",mAddr:"Мекенжай",mNote:"Түсініктеме",cost:"Жеткізуді қосқандағы жалпы соманы жазып жіберіңізші."},light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
+        eName:"Атыңызды жазыңыз",eAddr:"Мекенжайды жазыңыз",hello:"Сайттан тапсырыс",mSum:"Сома",mName:"Аты",mAddr:"Мекенжай",mNote:"Түсініктеме",cost:"Жеткізуді қосқандағы жалпы соманы жазып жіберіңізші."},up:"Мәзірдің басына",light:"Жарық тақырыпты қосу",dark:"Қараңғы тақырыпты қосу",
       adult:"Бағалар теңгемен көрсетілген. Аллергияңыз болса, даяшыға айтыңыз. 21 жасқа толмаған қонақтарға алкоголь сатылмайды.",addr:"Сұлтан Бейбарыс көшесі, 87Б",rules:"Мүлікке келтірілген зиянды өтеу",
       dmg:["Чаша сынса","Колба сынса","Ыдыс сынса","Үстел бүлінсе","Жиһаз бүлінсе"],care:"Декор мен интерьер бүлінсе, кальян жоғалса немесе бүлінсе — зиян құны бойынша. Мекеме мүлкіне ұқыпты қарауыңызды сұраймыз. Түсіністікпен қарағаныңызға рақмет!"}};
   var DMG=[10000,20000,5000,50000,30000];
@@ -193,7 +198,7 @@ details p{font-size:16px;margin-top:14px}
   function norm(s){return s.toLowerCase().replace(/ё/g,"е")}
   function hit(i){return norm([i.ru,i.kk||"",i.text?i.text.ru+" "+i.text.kk:""].join(" ")).indexOf(query)>=0}
   function texts(){
-    var t=T[lang]; document.documentElement.lang=lang;
+    var t=T[lang]; document.documentElement.lang=lang; $("up").setAttribute("aria-label",t.up);
     ["serv","hours","wa","none","adult","addr","rules","care"].forEach(function(k){if($(k))$(k).textContent=t[k]});
     $("about").textContent=t.about;
     $("q").placeholder=t.find; $("q").setAttribute("aria-label",t.find);
@@ -245,8 +250,11 @@ details p{font-size:16px;margin-top:14px}
   var raf=0, rest=0, moving=false, calm=matchMedia("(prefers-reduced-motion:reduce)");
   function stop(){cancelAnimationFrame(raf); clearTimeout(rest); moving=false}
   function go(s){
-    stop(); choose(s.c.id);
-    var top=function(){return Math.min(s.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)};
+    choose(s.c.id);
+    ride(function(){return Math.min(s.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)});
+  }
+  function ride(top){
+    stop();
     var to=top(), far=innerHeight*.9;
     if(calm.matches){scrollTo(0,to); return}
     if(Math.abs(to-scrollY)>far) scrollTo(0,to+(to>scrollY?-far:far));
@@ -254,7 +262,7 @@ details p{font-size:16px;margin-top:14px}
     raf=requestAnimationFrame(function step(t){
       if(!t0) t0=t; var k=Math.min(1,(t-t0)/320), e=1-Math.pow(1-k,3);
       scrollTo(0,from+(to-from)*e);
-      if(k<1) raf=requestAnimationFrame(step); else {scrollTo(0,top()); rest=setTimeout(function(){moving=false},80)}
+      if(k<1) raf=requestAnimationFrame(step); else {scrollTo(0,top()); edge(); rest=setTimeout(function(){moving=false},80)}
     });
   }
   ["touchstart","wheel"].forEach(function(ev){addEventListener(ev,function(){if(moving) stop()},{passive:true})});
@@ -334,7 +342,10 @@ details p{font-size:16px;margin-top:14px}
     if(id) choose(id);
   }
   var wait=false;
-  function tick(){if(wait||moving) return; wait=true; requestAnimationFrame(function(){wait=false; mark()})}
+  // Кнопка «вверх» видна, когда первый экран уже уехал
+  function edge(){document.body.classList.toggle("far",scrollY>document.querySelector("header").offsetHeight+200)}
+  $("up").onclick=function(){var a=$("tabs").firstElementChild; if(a) choose(a.hash.slice(1)); ride(function(){return 0})};
+  function tick(){if(wait||moving) return; wait=true; requestAnimationFrame(function(){wait=false; edge(); mark()})}
   document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); look(); list(); basket()}});
   document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
     group=b.dataset.g; query=""; $("q").value=""; list();
