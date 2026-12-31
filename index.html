@@ -242,8 +242,8 @@ details p{font-size:16px;margin-top:14px}
     $("no").hidden=any; mark();
   }
   // Переход к разделу: далёкий путь сокращаем и плавно проезжаем только его конец, всегда за треть секунды
-  var raf=0, moving=false, calm=matchMedia("(prefers-reduced-motion:reduce)");
-  function stop(){cancelAnimationFrame(raf); moving=false}
+  var raf=0, rest=0, moving=false, calm=matchMedia("(prefers-reduced-motion:reduce)");
+  function stop(){cancelAnimationFrame(raf); clearTimeout(rest); moving=false}
   function go(s){
     stop(); choose(s.c.id);
     var top=function(){return Math.min(s.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)};
@@ -254,7 +254,7 @@ details p{font-size:16px;margin-top:14px}
     raf=requestAnimationFrame(function step(t){
       if(!t0) t0=t; var k=Math.min(1,(t-t0)/320), e=1-Math.pow(1-k,3);
       scrollTo(0,from+(to-from)*e);
-      if(k<1) raf=requestAnimationFrame(step); else {scrollTo(0,top()); setTimeout(function(){moving=false},80)}
+      if(k<1) raf=requestAnimationFrame(step); else {scrollTo(0,top()); rest=setTimeout(function(){moving=false},80)}
     });
   }
   ["touchstart","wheel"].forEach(function(ev){addEventListener(ev,function(){if(moving) stop()},{passive:true})});
