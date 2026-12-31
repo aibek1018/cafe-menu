@@ -13,7 +13,7 @@
 :root[data-look=light]{--bg:#fff;--lift:#f3f0ea;--ink:#1b1713;--soft:#645b4f;--line:#e4ded3;--gold:#875700;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--bg)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Golos,system-ui,-apple-system,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 button,input{font:inherit;color:inherit}
@@ -44,11 +44,11 @@ h1 img{display:block;width:min(80vw,480px);height:auto;margin:0 auto}
 @media(max-width:799px){.leaves.two{display:none}}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .group{display:grid;grid-template-columns:1fr 1fr;max-width:1080px;margin:0 auto}
-.group button{background:none;border:0;border-bottom:3px solid transparent;min-height:50px;font-weight:700;color:var(--soft);cursor:pointer}
+.group button{touch-action:manipulation;background:none;border:0;border-bottom:3px solid transparent;min-height:50px;font-weight:700;color:var(--soft);cursor:pointer}
 .group button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
 .tabs{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:7px;padding-bottom:7px;border-top:1px solid var(--line);margin-top:-1px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;text-decoration:none;font-weight:600;font-size:16px;padding:10px 14px;border-radius:99px}
+.tabs a{touch-action:manipulation;transition:background-color .15s,color .15s;flex:none;text-decoration:none;font-weight:600;font-size:16px;padding:10px 14px;border-radius:99px}
 .tabs a[aria-current=true]{background:var(--mark);color:var(--onmark)}
 .find{padding-top:20px}
 .find input{width:100%;height:50px;font-size:17px;background:var(--lift);border:1px solid var(--line);border-radius:12px;padding:0 16px;-webkit-appearance:none;appearance:none}
@@ -56,7 +56,10 @@ nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid
 section{scroll-margin-top:108px;padding-top:44px}
 h2{font:500 clamp(33px,9.2vw,46px)/1.08 Literata,Georgia,serif;letter-spacing:-.015em;margin:0 0 8px;color:var(--gold);text-wrap:balance}
 .photos{display:flex;justify-content:center;gap:2%;margin:14px 0 6px}
-.photos img{width:49%;max-width:330px;height:auto;align-self:center}
+.photos img{width:49%;max-width:330px;height:auto;aspect-ratio:4/3;object-fit:contain}
+.find-on .photos{display:none}
+#menu.in{animation:in .22s ease-out}
+@keyframes in{from{opacity:0}}
 .photos img:only-child{width:72%;max-width:380px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:56px}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line);align-content:start}
@@ -116,7 +119,7 @@ details p{font-size:16px;margin-top:14px}
  ul{grid-template-columns:repeat(2,minmax(0,1fr))}
  .photos{justify-content:flex-start}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){#menu.in{animation:none}}
 </style>
 </head>
 <body>
@@ -207,29 +210,54 @@ details p{font-size:16px;margin-top:14px}
     if(light) d.look="light"; else delete d.look;
     try{localStorage.setItem("theme",light?"light":"dark")}catch(e){} look();
   };
-  function list(){
-    var box=$("menu"), tabs=$("tabs"); box.replaceChildren(); tabs.replaceChildren(); current=null;
-    document.querySelectorAll("[data-g]").forEach(function(b){b.textContent=T[lang][b.dataset.g]; b.setAttribute("aria-pressed",!query&&b.dataset.g===group)});
+  // Меню собирается один раз для языка. Вкладки и поиск только прячут и показывают готовое
+  var SEC=[], built="";
+  function build(){
+    if(built===lang) return; built=lang; var box=$("menu"); box.replaceChildren(); SEC=[];
     M.forEach(function(c){
-      if(!query&&c.group!==group) return;
-      var items=query?c.items.filter(hit):c.items;
-      if(query&&norm(c.ru+" "+c.kk).indexOf(query)>=0) items=c.items;
-      if(!items.length) return;
-      var a=el("a","",nm(c)); a.href="#"+c.id; tabs.append(a);
       var sec=el("section"); sec.id=c.id; sec.append(el("h2","",nm(c)));
-      if(c.photos.length&&!query){var ph=el("div","photos"); c.photos.forEach(function(p){var i=el("img"); i.src="img/"+p+".webp"; i.alt=""; i.width=520; i.height=400; i.loading="lazy"; ph.append(i)}); sec.append(ph)}
-      var ul=el("ul");
-      items.forEach(function(i){
+      if(c.photos.length){var ph=el("div","photos"); c.photos.forEach(function(p){var i=el("img"); i.alt=""; i.width=520; i.height=390; i.loading="lazy"; i.decoding="async"; i.src="img/"+p+".webp"; ph.append(i)}); sec.append(ph)}
+      var ul=el("ul"), rows=[];
+      c.items.forEach(function(i){
         var li=el("li",i.off?"off":""); li.append(el("h3","",nm(i)),el("span","price",i.off?T[lang].off:money(i.price)));
         if(i.key&&!i.off){li.classList.add("can"); var b=el("div","qty"), mi=el("button","less","−"), pl=el("button","add","+"); mi.type=pl.type="button";
           b.dataset.key=i.key; b.append(mi,el("span"),pl); paint(b,i); mi.onclick=function(){put(i.key,-1); if(!cart[i.key]) pl.focus({preventScroll:true})}; pl.onclick=function(){put(i.key,1)}; li.append(b)}
-        if(i.text) li.append(el("p","text",i.text[lang])); ul.append(li);
+        if(i.text) li.append(el("p","text",i.text[lang])); ul.append(li); rows.push([i,li]);
       });
-      sec.append(ul); box.append(sec);
+      sec.append(ul); box.append(sec); SEC.push({c:c,el:sec,rows:rows,name:norm(c.ru+" "+c.kk)});
     });
-    if(!box.children.length) box.append(el("p","none",T[lang].none));
-    mark();
+    var no=el("p","none",T[lang].none); no.id="no"; box.append(no);
   }
+  var TAB={};
+  function list(){
+    build(); var tabs=$("tabs"), any=false; tabs.replaceChildren(); tabs.scrollLeft=0; TAB={}; current=null; stop();
+    document.querySelectorAll("[data-g]").forEach(function(b){b.textContent=T[lang][b.dataset.g]; b.setAttribute("aria-pressed",!query&&b.dataset.g===group)});
+    $("menu").classList.toggle("find-on",!!query);
+    SEC.forEach(function(s){
+      var all=!query||s.name.indexOf(query)>=0, n=0;
+      s.rows.forEach(function(r){var on=all||hit(r[0]); if(r[1].hidden===on) r[1].hidden=!on; if(on) n++});
+      var show=n>0&&(query?true:s.c.group===group); s.el.hidden=!show; if(!show) return; any=true;
+      var a=el("a","",nm(s.c)); a.href="#"+s.c.id; a.onclick=function(e){e.preventDefault(); go(s)}; tabs.append(a); TAB[s.c.id]=a;
+    });
+    $("no").hidden=any; mark();
+  }
+  // Переход к разделу: далёкий путь сокращаем и плавно проезжаем только его конец, всегда за треть секунды
+  var raf=0, moving=false, calm=matchMedia("(prefers-reduced-motion:reduce)");
+  function stop(){cancelAnimationFrame(raf); moving=false}
+  function go(s){
+    stop(); choose(s.c.id);
+    var top=function(){return Math.min(s.el.getBoundingClientRect().top+scrollY-$("nav").offsetHeight+2, document.documentElement.scrollHeight-innerHeight)};
+    var to=top(), far=innerHeight*.9;
+    if(calm.matches){scrollTo(0,to); return}
+    if(Math.abs(to-scrollY)>far) scrollTo(0,to+(to>scrollY?-far:far));
+    var from=scrollY, t0=0; moving=true;
+    raf=requestAnimationFrame(function step(t){
+      if(!t0) t0=t; var k=Math.min(1,(t-t0)/320), e=1-Math.pow(1-k,3);
+      scrollTo(0,from+(to-from)*e);
+      if(k<1) raf=requestAnimationFrame(step); else {scrollTo(0,top()); setTimeout(function(){moving=false},80)}
+    });
+  }
+  ["touchstart","wheel"].forEach(function(ev){addEventListener(ev,function(){if(moving) stop()},{passive:true})});
   // Корзина: заказ уходит сообщением в WhatsApp бара
   var ON=window.DELIVERY===true, ITEM={}, cart={}, how="delivery";
   if(ON) M.forEach(function(c){if(c.group==="k"||c.order) c.items.forEach(function(i){i.key=c.id+":"+i.ru; i.cat=c; ITEM[i.key]=i})});
@@ -295,21 +323,27 @@ details p{font-size:16px;margin-top:14px}
     if(n||a){e.preventDefault(); $(n?"f-name":"f-addr").focus(); return}
     ready();
   };
-  function mark(){
-    var secs=[].slice.call(document.querySelectorAll("section")); if(!secs.length) return;
-    var id=secs[0].id; secs.forEach(function(s){if(s.getBoundingClientRect().top<150) id=s.id});
-    if(id===current) return; current=id; var tabs=$("tabs");
-    tabs.querySelectorAll("a").forEach(function(a){
-      if(a.getAttribute("href")==="#"+id){a.setAttribute("aria-current","true"); tabs.scrollLeft=a.offsetLeft-20}
-      else a.removeAttribute("aria-current")});
+  function choose(id){
+    if(id===current) return; if(TAB[current]) TAB[current].removeAttribute("aria-current"); current=id;
+    var a=TAB[id], tabs=$("tabs"); if(!a) return; a.setAttribute("aria-current","true");
+    tabs.scrollTo({left:a.offsetLeft-20,behavior:calm.matches?"auto":"smooth"});
   }
+  function mark(){
+    if(moving) return; var id=null, y=$("nav").offsetHeight+50;
+    for(var i=0;i<SEC.length;i++){var s=SEC[i]; if(s.el.hidden) continue; if(id===null||s.el.getBoundingClientRect().top<y) id=s.c.id; else break}
+    if(id) choose(id);
+  }
+  var wait=false;
+  function tick(){if(wait||moving) return; wait=true; requestAnimationFrame(function(){wait=false; mark()})}
   document.querySelectorAll("[data-lang]").forEach(function(b){b.onclick=function(){lang=b.dataset.lang; try{localStorage.setItem("lang",lang)}catch(e){} texts(); look(); list(); basket()}});
   document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
     group=b.dataset.g; query=""; $("q").value=""; list();
-    var y=document.querySelector("header").offsetHeight; if(scrollY>y) scrollTo({top:y,behavior:"instant"});
+    var y=document.querySelector("header").offsetHeight; if(scrollY>y) scrollTo(0,y); var m=$("menu"); m.classList.remove("in"); void m.offsetWidth; m.classList.add("in");
   }});
   $("q").addEventListener("input",function(){query=norm(this.value.trim()); list()});
-  addEventListener("scroll",mark,{passive:true});
+  addEventListener("scroll",tick,{passive:true});
+  // Остальные фото подгружаем заранее, когда страница уже открылась
+  addEventListener("load",function(){if(navigator.connection&&navigator.connection.saveData) return; setTimeout(function(){document.querySelectorAll("#menu img").forEach(function(i){i.loading="eager"})},1200)});
   texts(); look(); list(); basket();
 })();
 </script>
